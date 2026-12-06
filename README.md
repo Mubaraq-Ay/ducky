@@ -37,10 +37,15 @@ source "/absolute/path/to/ducky/ducky.bash"
 
 ## Try it
 
-Enter these on separate prompt lines.
+Run the failing command and wait for Bash to return to the prompt.
 
 ```bash
 cd /ducky-demo-nonexistent-directory
+```
+
+Then run ducky at the new prompt.
+
+```bash
 ??
 ```
 
