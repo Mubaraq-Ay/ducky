@@ -157,6 +157,31 @@ class BashTests(unittest.TestCase):
         self.assertEqual((captured, status), (command, "127"))
         self.assertIn(command, stderr)
 
+    def test_bare_subshell_failure_captures_context(self):
+        failed = "(printf '%s\\n' subshell-error >&2; exit 7)"
+        result = self.run_shell(f"{failed}\n??\n".encode())
+        self.assertIn(b"\nsubshell-error\n", result.stderr)
+        self.assertEqual(self.contexts(result), [[failed, "7", "subshell-error\n"]])
+
+    def test_syntax_error_captures_diagnostic_without_executing_input(self):
+        failed = "touch should-not-exist; if )"
+        result = self.run_shell(f"{failed}\n??\n".encode())
+        [(command, status, stderr)] = self.contexts(result)
+        self.assertEqual((command, status), (failed, "2"))
+        self.assertIn("syntax error", stderr)
+        self.assertFalse((self.folder / "should-not-exist").exists())
+
+    def test_show_works_without_python_or_ollama(self):
+        (self.checkout / "ducky.py").unlink()
+        failed = "printf '%s' 'error without trailing newline' >&2; false"
+        result = self.run_shell(
+            f"?? --show\n{failed}\n?? --show\n?? --unknown\n?? --show\n".encode()
+        )
+        self.assertIn(b"no failed command captured", result.stdout)
+        self.assertIn(b"Usage: ?? [--show]", result.stderr)
+        preview = f"Command: {failed}\nExit status: 1\nstderr:\nerror without trailing newline\n"
+        self.assertEqual(result.stdout.decode().count(preview), 2)
+
     def test_stderr_arrives_before_command_exits(self):
         command = (
             b"printf '%s\n' ducky-live-marker >&2; "

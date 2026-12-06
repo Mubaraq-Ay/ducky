@@ -46,6 +46,10 @@ cd /ducky-demo-nonexistent-directory
 
 Ducky should explain that the directory is missing and suggest checking the path. Successful commands leave the last failure available until another command fails or you close the shell.
 
+Type `?? --show` to see the captured command, exit status, and stderr. This works without Python dependencies or a running Ollama server.
+
+Ducky uses Bash history to identify failed bare subshells and syntax errors. For syntax errors, it shows a diagnostic from Bash's syntax-only check of the recorded line.
+
 ## Troubleshooting
 
 - **Ollama is unreachable.** Check that it is serving at `127.0.0.1:11434`.
