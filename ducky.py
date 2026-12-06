@@ -53,7 +53,7 @@ def main():
             trust_env=False,
         )
         response.raise_for_status()
-    except httpx.ConnectError:
+    except (httpx.ConnectError, httpx.ConnectTimeout):
         return error("could not reach local Ollama. Start it with ollama serve.")
     except httpx.TimeoutException:
         return error("Ollama timed out. Try again or select a smaller model with DUCKY_MODEL.")
