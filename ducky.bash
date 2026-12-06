@@ -8,6 +8,11 @@ fi
 
 _ducky_loaded=1
 _ducky_script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+_ducky_python_script=$_ducky_script_dir/ducky.py
+if [[ $OSTYPE == msys ]]; then
+    # Convert only the script path. Git Bash must pass the failed command verbatim.
+    _ducky_python_script=$(cygpath -m -- "$_ducky_python_script")
+fi
 
 _ducky_start() {
     [[ ${_ducky_ready-} == 1 ]] || return 0
@@ -73,7 +78,7 @@ _ducky_explain() {
     fi
 
     printf '%s' "$_ducky_failed_stderr" |
-        python -X utf8 "$_ducky_script_dir/ducky.py" -- "$_ducky_failed_command" "$_ducky_failed_status"
+        MSYS2_ARG_CONV_EXCL='*' python -X utf8 "$_ducky_python_script" -- "$_ducky_failed_command" "$_ducky_failed_status"
 }
 
 _ducky_cleanup() {

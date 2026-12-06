@@ -69,7 +69,7 @@ def main():
     except ValueError:
         return error("Ollama returned an invalid response.")
     explanation = reply.get("response") if isinstance(reply, dict) else None
-    if not isinstance(explanation, str):
+    if not isinstance(explanation, str) or re.search(r"[\ud800-\udfff]", explanation):
         return error("Ollama returned an invalid response.")
     explanation = re.sub(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", "", explanation).strip()
     if not explanation:
